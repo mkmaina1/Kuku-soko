@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Client; // Make sure you have a Client model
 
 class ClientController extends Controller
 {
@@ -11,7 +12,11 @@ class ClientController extends Controller
      */
     public function index()
     {
-        //
+        // Fetch all clients, latest first
+        $clients = Client::latest()->get();
+
+        // Pass to the clients.index view
+        return view('clients.index', compact('clients'));
     }
 
     /**
@@ -19,46 +24,56 @@ class ClientController extends Controller
      */
     public function create()
     {
-        //
+        return view('clients.create'); // We'll create this form view next
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:clients,email',
+            'phone' => 'nullable|string|max:20',
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        Client::create($request->all());
+
+        return redirect()->route('clients.index')->with('success', 'Client added successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        //
+        $client = Client::findOrFail($id);
+        return view('clients.show', compact('client'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        //
+        $client = Client::findOrFail($id);
+        return view('clients.edit', compact('client'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
-        //
+        $client = Client::findOrFail($id);
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:clients,email,' . $client->id,
+            'phone' => 'nullable|string|max:20',
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        $client->update($request->all());
+
+        return redirect()->route('clients.index')->with('success', 'Client updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(string $id)
     {
-        //
+        $client = Client::findOrFail($id);
+        $client->delete();
+
+        return redirect()->route('clients.index')->with('success', 'Client deleted successfully.');
     }
 }

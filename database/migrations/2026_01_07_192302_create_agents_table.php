@@ -6,25 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-  public function up(): void
-{
-    Schema::create('agents', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('email')->unique();
-        $table->enum('status', ['active','inactive'])->default('active');
-        $table->timestamps();
-    });
-}
+    public function up(): void
+    {
+        Schema::create('orders', function (Blueprint $table) {
+            $table->id();
 
-    /**
-     * Reverse the migrations.
-     */
+            $table->string('name'); // NEW: name of the order (Chicks, Eggs, Feeds, etc.)
+            $table->foreignId('client_id')->constrained()->onDelete('cascade');
+            $table->foreignId('agent_id')->constrained()->onDelete('cascade');
+            $table->enum('status', ['pending', 'completed', 'cancelled'])->default('pending');
+
+            $table->timestamps();
+        });
+    }
+
     public function down(): void
     {
-        Schema::dropIfExists('agents');
+        Schema::dropIfExists('orders');
     }
 };

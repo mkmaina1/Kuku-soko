@@ -22,7 +22,8 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 | Application Controllers
 |--------------------------------------------------------------------------
 */
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\DashboardController;;
 use App\Http\Controllers\FarmerController;
 use App\Http\Controllers\AgentController;
 use App\Http\Controllers\ClientController;
@@ -35,6 +36,13 @@ use App\Http\Controllers\ProfileController;
 | Guest Routes
 |--------------------------------------------------------------------------
 */
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+
+
 Route::middleware('guest')->group(function () {
 
     Route::get('register', [RegisteredUserController::class, 'create'])
@@ -94,18 +102,31 @@ Route::middleware('auth')->group(function () {
 */
 Route::middleware(['auth', 'verified'])->group(function () {
 
-    // Dashboard
+   
+    /*
+    |--------------------------------------------------------------------------
+    | Dashboard
+    |--------------------------------------------------------------------------
+    */
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // Core Resources
+    /*
+    |--------------------------------------------------------------------------
+    | Core Resources
+    |--------------------------------------------------------------------------
+    */
     Route::resource('farmers', FarmerController::class);
     Route::resource('agents', AgentController::class);
     Route::resource('clients', ClientController::class);
     Route::resource('orders', OrderController::class);
-     Route::resource('veterinaries', VeterinaryController::class);
+    Route::resource('veterinaries', VeterinaryController::class);
 
-    // Profile
+    /*
+    |--------------------------------------------------------------------------
+    | Profile
+    |--------------------------------------------------------------------------
+    */
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])
@@ -113,3 +134,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])
         ->name('profile.destroy');
 });
+
